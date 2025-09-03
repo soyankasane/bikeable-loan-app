@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Eligibility Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .form-step {
+            display: none;
+        }
+        .form-step-active {
+            display: block;
+        }
+        .progress-bar-fill {
+            transition: width 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="container mx-auto max-w-2xl p-4 sm:p-6 lg:p-8">
+        <div class="bg-white rounded-2xl shadow-lg p-6 sm:p-8">
+            <h1 class="text-2xl sm:text-3xl font-bold text-center text-gray-900 mb-2">Loan Eligibility Calculator</h1>
+            <p class="text-center text-gray-500 mb-6">Complete the steps below to find out your loan limit.</p>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-8">
+                <div id="progressBar" class="bg-blue-600 h-2.5 rounded-full progress-bar-fill" style="width: 20%"></div>
+            </div>
+
+            <form id="loanForm" class="space-y-6">
+
+                <!-- Step 1: Basic Information -->
+                <div id="step1" class="form-step form-step-active">
+                    <h2 class="text-xl font-semibold mb-4 text-gray-700">Step 1: Personal Information</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="nationalId" class="block text-sm font-medium text-gray-600 mb-1">National ID Number</label>
+                            <input type="text" id="nationalId" name="nationalId" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Enter your National ID">
+                        </div>
+                        <div>
+                            <label for="kraPin" class="block text-sm font-medium text-gray-600 mb-1">KRA PIN</label>
+                            <input type="text" id="kraPin" name="kraPin" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Enter your KRA PIN">
+                        </div>
+                        <div>
+                            <label for="taxCertificate" class="block text-sm font-medium text-gray-600 mb-1">Tax Compliance Certificate</label>
+                            <input type="file" id="taxCertificate" name="taxCertificate" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Employment Status -->
+                <div id="step2" class="form-step">
+                    <h2 class="text-xl font-semibold mb-4 text-gray-700">Step 2: Employment Status</h2>
+                    <div class="space-y-2">
+                         <p class="block text-sm font-medium text-gray-600 mb-2">Are you currently employed or self-employed?</p>
+                        <label class="flex items-center p-3 w-full bg-gray-50 rounded-lg border border-gray-200 cursor-pointer">
+                            <input type="radio" name="employmentStatus" value="employed" class="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                            <span class="ml-3 text-sm font-medium text-gray-700">Employed</span>
+                        </label>
+                        <label class="flex items-center p-3 w-full bg-gray-50 rounded-lg border border-gray-200 cursor-pointer">
+                            <input type="radio" name="employmentStatus" value="self_employed" class="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                            <span class="ml-3 text-sm font-medium text-gray-700">Self-Employed / Business Owner</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Step 3: Conditional Fields -->
+                <div id="step3" class="form-step">
+                    <!-- Employed Fields -->
+                    <div id="employedFields" class="hidden space-y-4">
+                        <h2 class="text-xl font-semibold mb-4 text-gray-700">Step 3: Employment Details</h2>
+                        <div>
+                            <label for="payslip" class="block text-sm font-medium text-gray-600 mb-1">Most Recent Payslip</label>
+                            <input type="file" id="payslip" name="payslip" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                        </div>
+                        <div>
+                            <label for="bankName" class="block text-sm font-medium text-gray-600 mb-1">Which bank is your salary deposited to?</label>
+                            <input type="text" id="bankName" name="bankName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="e.g., Equity Bank, KCB">
+                        </div>
+                    </div>
+                    <!-- Self-Employed Fields -->
+                    <div id="selfEmployedFields" class="hidden space-y-4">
+                         <h2 class="text-xl font-semibold mb-4 text-gray-700">Step 3: Business Details</h2>
+                        <div>
+                            <label for="businessCertificate" class="block text-sm font-medium text-gray-600 mb-1">Business Certificate</label>
+                            <input type="file" id="businessCertificate" name="businessCertificate" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                        </div>
+                        <div>
+                            <label for="businessPermit" class="block text-sm font-medium text-gray-600 mb-1">Business Permit</label>
+                            <input type="file" id="businessPermit" name="businessPermit" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Financial Statements -->
+                <div id="step4" class="form-step">
+                    <h2 class="text-xl font-semibold mb-4 text-gray-700">Step 4: Financial Statements</h2>
+                     <div class="bg-blue-50 border-l-4 border-blue-400 text-blue-700 p-4 rounded-md mb-4" role="alert">
+                        <p class="font-bold">Pro Tip!</p>
+                        <p>Longer statement periods, especially bank statements of 6-12 months, significantly increase your performance score.</p>
+                    </div>
+                    <div>
+                        <label for="statements" class="block text-sm font-medium text-gray-600 mb-1">M-Pesa or Bank Statements</label>
+                        <input type="file" id="statements" name="statements" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                        <p class="mt-1 text-xs text-gray-500">Please upload statements for at least the last 3 months.</p>
+                    </div>
+                     <div>
+                        <label for="statementDuration" class="block text-sm font-medium text-gray-600 mb-2 mt-4">For how long is the statement period?</label>
+                        <select id="statementDuration" name="statementDuration" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                            <option value="3">3 Months</option>
+                            <option value="6">6 Months</option>
+                            <option value="12">1 Year (12 Months)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Step 5: Results -->
+                <div id="step5" class="form-step text-center">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Calculation Complete!</h2>
+                     <div class="bg-green-100 border border-green-200 rounded-lg p-6 max-w-sm mx-auto">
+                        <p class="text-lg font-medium text-gray-600">Your Performance Score:</p>
+                        <p id="performanceScore" class="text-5xl font-extrabold text-green-600 my-2">0</p>
+                        <p class="text-lg font-medium text-gray-600 mt-4">You are eligible for a loan of up to:</p>
+                        <p id="loanAmount" class="text-4xl font-bold text-green-700 my-2">KSh 0</p>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-6">This is an estimate based on the information provided. Final loan approval is subject to verification.</p>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="flex justify-between pt-4">
+                    <button type="button" id="prevBtn" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-6 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed" disabled>Previous</button>
+                    <button type="button" id="nextBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg">Next</button>
+                    <button type="submit" id="submitBtn" class="hidden bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg">Calculate Score</button>
+                </div>
+
+            </form>
+        </div>
+        <p class="text-center text-xs text-gray-400 mt-4">© 2025 Loan Eligibility Calculator. All Rights Reserved.</p>
+    </div>
+
+    <script>
+        // --- Service Worker for Offline Capability ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('ServiceWorker registration failed: ', error);
+                    });
+            });
+        }
+        
+        // This is a placeholder for the actual service worker file (sw.js)
+        // In a real application, you would create a separate sw.js file with caching logic.
+        // For this single-file app, we'll simulate the registration.
+        const swContent = `
+            const CACHE_NAME = 'loan-calculator-v1';
+            const urlsToCache = [
+                '/',
+                '/index.html', // Caching the main file
+            ];
+
+            self.addEventListener('install', event => {
+                event.waitUntil(
+                    caches.open(CACHE_NAME)
+                        .then(cache => {
+                            console.log('Opened cache');
+                            return cache.addAll(urlsToCache);
+                        })
+                );
+            });
+
+            self.addEventListener('fetch', event => {
+                event.respondWith(
+                    caches.match(event.request)
+                        .then(response => {
+                            if (response) {
+                                return response;
+                            }
+                            return fetch(event.request);
+                        })
+                );
+            });
+        `;
+        
+        try {
+            const blob = new Blob([swContent], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+            // The registration will reference this blob URL.
+        } catch(e) {
+            console.error("Couldn't create service worker blob.");
+        }
+
+
+        // --- Form Logic ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const loanForm = document.getElementById('loanForm');
+            const nextBtn = document.getElementById('nextBtn');
+            const prevBtn = document.getElementById('prevBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            const progressBar = document.getElementById('progressBar');
+            
+            const steps = Array.from(document.querySelectorAll('.form-step'));
+            let currentStep = 0;
+
+            const employedFields = document.getElementById('employedFields');
+            const selfEmployedFields = document.getElementById('selfEmployedFields');
+            const employmentStatusRadios = document.querySelectorAll('input[name="employmentStatus"]');
+
+            const formData = {
+                nationalId: '',
+                kraPin: '',
+                taxCertificate: null,
+                employmentStatus: '',
+                payslip: null,
+                bankName: '',
+                businessCertificate: null,
+                businessPermit: null,
+                statements: null,
+                statementDuration: '3'
+            };
+            
+            // --- Local Storage Persistence ---
+            function saveToLocalStorage() {
+                // We can't save file objects in localStorage, so we save their names as placeholders
+                const storableData = { ...formData };
+                for (const key in storableData) {
+                    if (storableData[key] instanceof File) {
+                       storableData[key] = { name: storableData[key].name, type: 'file' };
+                    }
+                }
+                localStorage.setItem('loanFormData', JSON.stringify(storableData));
+            }
+            
+            function loadFromLocalStorage() {
+                const savedData = localStorage.getItem('loanFormData');
+                if (savedData) {
+                    const parsedData = JSON.parse(savedData);
+                    Object.keys(formData).forEach(key => {
+                        if (parsedData[key]) {
+                            // If it was a file, we just restore the field's knowledge that a file was there
+                            // but the user will have to re-select it for security reasons.
+                            if (parsedData[key].type !== 'file') {
+                                formData[key] = parsedData[key];
+                                const input = document.getElementById(key);
+                                if (input) {
+                                     if (input.type === 'radio') {
+                                        document.querySelector(`input[name="${key}"][value="${parsedData[key]}"]`).checked = true;
+                                    } else {
+                                        input.value = parsedData[key];
+                                    }
+                                }
+                            }
+                        }
+                    });
+                     // Trigger employment field visibility based on loaded data
+                    if (formData.employmentStatus === 'employed') {
+                        employedFields.classList.remove('hidden');
+                        selfEmployedFields.classList.add('hidden');
+                    } else if (formData.employmentStatus === 'self_employed') {
+                        selfEmployedFields.classList.remove('hidden');
+                        employedFields.classList.add('hidden');
+                    }
+                }
+            }
+
+            loadFromLocalStorage();
+
+            // --- Form Navigation and Logic ---
+            const updateFormView = () => {
+                steps.forEach((step, index) => {
+                    step.classList.toggle('form-step-active', index === currentStep);
+                });
+                
+                const progressPercentage = ((currentStep + 1) / steps.length) * 100;
+                progressBar.style.width = `${progressPercentage}%`;
+
+                prevBtn.disabled = currentStep === 0;
+                
+                if (currentStep === steps.length - 1) { // Result page
+                    nextBtn.classList.add('hidden');
+                    submitBtn.classList.add('hidden');
+                    prevBtn.classList.add('hidden'); // Hide prev on result page
+                } else if (currentStep === steps.length - 2) { // Last input page
+                    nextBtn.classList.add('hidden');
+                    submitBtn.classList.remove('hidden');
+                } else {
+                    nextBtn.classList.remove('hidden');
+                    submitBtn.classList.add('hidden');
+                }
+            };
+            
+            nextBtn.addEventListener('click', () => {
+                if (validateStep(currentStep) && currentStep < steps.length - 1) {
+                    currentStep++;
+                    updateFormView();
+                }
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (currentStep > 0) {
+                    currentStep--;
+                    updateFormView();
+                }
+            });
+            
+            loanForm.addEventListener('submit', (e) => {
+                 e.preventDefault();
+                 if(validateStep(currentStep)) {
+                    calculateScore();
+                    currentStep++;
+                    updateFormView();
+                    localStorage.removeItem('loanFormData'); // Clear data after submission
+                 }
+            });
+
+            // Update form data on input change and save to local storage
+            loanForm.addEventListener('input', (e) => {
+                const target = e.target;
+                if (target.type === 'file') {
+                    formData[target.name] = target.files[0];
+                } else if(target.type === 'radio') {
+                    if(target.checked) {
+                        formData[target.name] = target.value;
+                    }
+                } else {
+                    formData[target.name] = target.value;
+                }
+                saveToLocalStorage();
+            });
+
+
+            employmentStatusRadios.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    formData.employmentStatus = e.target.value;
+                    if (e.target.value === 'employed') {
+                        employedFields.classList.remove('hidden');
+                        selfEmployedFields.classList.add('hidden');
+                    } else {
+                        selfEmployedFields.classList.remove('hidden');
+                        employedFields.classList.add('hidden');
+                    }
+                    saveToLocalStorage();
+                });
+            });
+
+            const validateStep = (stepIndex) => {
+                // Simple validation, can be expanded
+                let isValid = true;
+                const stepInputs = steps[stepIndex].querySelectorAll('input, select');
+                stepInputs.forEach(input => {
+                    if (input.closest('.hidden')) return; // Don't validate hidden fields
+                    
+                    if (input.required) {
+                       if ((input.type === 'file' && !input.files.length) || (input.type !== 'file' && !input.value.trim())) {
+                           isValid = false;
+                           input.classList.add('border-red-500');
+                       } else {
+                           input.classList.remove('border-red-500');
+                       }
+                    }
+                });
+                if (stepIndex === 1 && !formData.employmentStatus) {
+                    alert('Please select your employment status.');
+                    return false;
+                }
+                return isValid;
+            }
+            
+            const calculateScore = () => {
+                let score = 0;
+
+                // Base points for required docs
+                if (formData.nationalId) score += 10;
+                if (formData.kraPin) score += 10;
+                if (formData.taxCertificate) score += 15;
+
+                // Employment points
+                if (formData.employmentStatus === 'employed') {
+                    score += 20;
+                    if(formData.payslip) score += 10;
+                    if(formData.bankName) score += 5;
+                } else if (formData.employmentStatus === 'self_employed') {
+                    score += 15;
+                    if(formData.businessCertificate) score += 10;
+                    if(formData.businessPermit) score += 10;
+                }
+                
+                // Statement points (most valuable)
+                if (formData.statements) {
+                    switch(formData.statementDuration) {
+                        case '3':
+                            score += 20;
+                            break;
+                        case '6':
+                            score += 35;
+                            break;
+                        case '12':
+                            score += 50;
+                            break;
+                    }
+                }
+
+                // Max score is around 100-110, let's cap it
+                score = Math.min(score, 100); 
+
+                // Map score to loan amount (non-linear)
+                // Using Math.pow to make the amount grow faster at higher scores
+                const minLoan = 1000;
+                const maxLoan = 1000000;
+                const loanableAmount = minLoan + (maxLoan - minLoan) * Math.pow(score / 100, 2);
+                
+                document.getElementById('performanceScore').textContent = score;
+                document.getElementById('loanAmount').textContent = `KSh ${Math.round(loanableAmount).toLocaleString()}`;
+            };
+            
+            updateFormView(); // Initialize view
+        });
+    </script>
+</body>
+</html>
